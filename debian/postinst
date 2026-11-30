@@ -2,8 +2,9 @@
 set -e
 if [ "$1" = configure ]; then
     # A snapper config named "root" is what arms snapper's apt hook (80snapper).
-    if [ ! -e /etc/snapper/configs/root ] && [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
-        # Only on first creation, so later admin edits are never overwritten.
+    # Fresh installs only ($2 is empty): upgrades never recreate a config the
+    # admin deleted, and never overwrite one they edited.
+    if [ -z "$2" ] && [ ! -e /etc/snapper/configs/root ] && [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
         # Timeline off: apt snapshots only, no hourly snapshot + GRUB rewrite.
         # Background comparison off: it holds the config busy right after the
         # post snapshot, so the apt hook's "snapper cleanup" fails with
