@@ -8,9 +8,14 @@ if [ "$1" = configure ]; then
         # Background comparison off: it holds the config busy right after the
         # post snapshot, so the apt hook's "snapper cleanup" fails with
         # "Config is in use." and old snapshots pile up.
-        snapper -c root create-config / &&
-            snapper -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=10 BACKGROUND_COMPARISON=no ||
+        # --no-dbus: maintainer scripts must not rely on a running bus (chroots,
+        # installers); a running snapperd then rereads its configs on restart.
+        if snapper --no-dbus -c root create-config / &&
+            snapper --no-dbus -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=10 BACKGROUND_COMPARISON=no; then
+            [ -d /run/systemd/system ] && deb-systemd-invoke try-restart snapperd.service || true
+        else
             echo "grub-btrfs: could not create the snapper root config, see grub-btrfs-restore(8)" >&2
+        fi
     fi
 fi
 
