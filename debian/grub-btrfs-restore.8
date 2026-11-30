@@ -33,14 +33,17 @@ are never touched.
 .Sh HOW THE PACKAGE IS WIRED
 .Bl -bullet
 .It
-On installation, if
+On first installation, if
 .Pa /
 is btrfs and no snapper config named
 .Dq root
 exists, one is created with timeline snapshots off, background
 comparison off and at most 10 numbered snapshots.
-An existing config is never modified; tune it with
-.Xr snapper 8 .
+An existing config is never modified and a deleted one is not recreated
+on upgrade; tune it with
+.Xr snapper 8 ,
+or get the defaults back by deleting the config, purging the package
+and installing it again.
 .It
 That config arms snapper's own apt hook
 .Pa /etc/apt/apt.conf.d/80snapper :
